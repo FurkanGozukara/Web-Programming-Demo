@@ -1,0 +1,758 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 14: React App Architecture - Routing, Data Fetching, State, Performance, Deployment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #071b2d;
+            --bg-2: #0d3048;
+            --bg-3: #11506b;
+            --card-bg: #ffffff;
+            --text-strong: #102235;
+            --text-muted: #355066;
+            --accent: #1279a9;
+            --accent-soft: #e9f5ff;
+            --warning: #fff4e8;
+            --warning-border: #ffd8b4;
+            --ok: #e9fff4;
+            --ok-border: #b8f0d2;
+            --line: #d3e1ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', sans-serif;
+            color: var(--text-strong);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(10, 182, 160, 0.24), transparent 34%),
+                radial-gradient(circle at 84% 10%, rgba(243, 145, 60, 0.22), transparent 34%),
+                linear-gradient(140deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+            overflow: hidden;
+        }
+
+        .top-bar {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #e8f6ff;
+            background: rgba(7, 21, 34, 0.72);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+        }
+
+        .course-label {
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .deck-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: right;
+        }
+
+        .deck-shell {
+            position: fixed;
+            inset: 64px 0 78px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            width: min(1240px, 95vw);
+            height: min(calc(100vh - 164px), 920px);
+            background: linear-gradient(162deg, #f8fbff, #ffffff);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 18px;
+            box-shadow: 0 18px 46px rgba(5, 22, 36, 0.35);
+            display: none;
+            overflow-y: auto;
+            padding: 26px 30px 36px;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+            letter-spacing: -0.01em;
+            color: #0f2940;
+        }
+
+        h1 {
+            font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 9px;
+            margin-bottom: 14px;
+        }
+
+        h3 {
+            font-size: clamp(1rem, 1.5vw, 1.22rem);
+            margin-bottom: 8px;
+        }
+
+        p {
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 14px;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 14px;
+            color: #2e485f;
+            line-height: 1.62;
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: #224560;
+            margin-bottom: 16px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pill {
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #d7e8f4;
+            background: #f3f9ff;
+            color: #2b5676;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f8fbff;
+            padding: 12px 14px;
+        }
+
+        .panel.warning {
+            background: var(--warning);
+            border-color: var(--warning-border);
+        }
+
+        .panel.success {
+            background: var(--ok);
+            border-color: var(--ok-border);
+        }
+
+        .code-block {
+            margin: 0 0 14px;
+            padding: 13px 14px 14px;
+            border-radius: 10px;
+            border: 1px solid #c5d2db;
+            background: #f2f6f8;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            position: relative;
+            white-space: pre;
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: sticky;
+            left: 100%;
+            top: 2px;
+            float: right;
+            transform: translateY(-2px);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #4c6b83;
+            background: #e9f1f7;
+            border: 1px solid #cfdeea;
+        }
+
+        .mini-quiz li strong {
+            color: #11344e;
+        }
+
+        .nav-wrap {
+            position: fixed;
+            inset: auto 0 0 0;
+            z-index: 40;
+            background: rgba(8, 23, 37, 0.92);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 9px 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-grid {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button,
+        #jump-page-button {
+            padding: 8px 12px;
+            min-width: 70px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .nav-button:hover,
+        #jump-page-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-button:disabled,
+        #jump-page-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            min-width: 96px;
+            text-align: center;
+            color: #e6f5ff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        #jump-page-input,
+        #jump-page-select {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f2940;
+            font: inherit;
+            font-size: 0.9rem;
+        }
+
+        #jump-page-input {
+            width: 74px;
+            text-align: center;
+        }
+
+        #jump-page-select {
+            min-width: 240px;
+            max-width: min(74vw, 460px);
+        }
+
+        .progress-track {
+            width: min(1240px, 95vw);
+            height: 4px;
+            margin: 0 auto;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #3fc8ff, #8be5ff);
+            transition: width 0.2s ease;
+        }
+
+        .copy-button {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            border: 1px solid #c7d6e2;
+            background: #ffffff;
+            color: #4d6477;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .code-block:hover .copy-button,
+        .code-block:focus-within .copy-button {
+            opacity: 1;
+        }
+
+        @media (max-width: 920px) {
+            .top-bar {
+                height: 72px;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 2px;
+            }
+
+            .deck-title {
+                text-align: left;
+                width: 100%;
+            }
+
+            .deck-shell {
+                inset: 72px 0 108px;
+                padding: 8px;
+            }
+
+            .slide {
+                width: 97vw;
+                height: calc(100vh - 190px);
+                padding: 18px 16px 24px;
+                border-radius: 14px;
+            }
+
+            #jump-page-select {
+                min-width: 180px;
+                max-width: 92vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="course-label">155-4013 WEB TECHNOLOGIES</div>
+        <div class="deck-title">Week 14: React App Architecture - Routing, Data Fetching, State, Performance, Deployment</div>
+    </header>
+
+    <main class="deck-shell" id="deck-shell">
+<section class="slide title-slide" data-title="Week 14: React App Architecture - Routing, Data Fetching, State, Performance, Deployment">
+    <h1>Week 14: React App Architecture - Routing, Data Fetching, State, Performance, Deployment</h1>
+    <p class="lead">Goal: compose a production-oriented SPA slice with routing, async data, state patterns, performance checks, and deployment readiness.</p>
+<ul>
+<li>Implement nested routing and route params.</li>
+<li>Handle loading/error/retry states for async data.</li>
+<li>Use Context/reducer patterns when state sharing grows.</li>
+<li>Apply Core Web Vitals and deployment best practices.</li>
+</ul>
+</section>
+<section class="slide" data-title="Concept Block A: Routing + State Architecture">
+    <h2>Concept Block A: Routing + State Architecture</h2>
+    <div class="columns">
+  <article class="panel"><h3>Routing Essentials</h3><ul>
+<li>Define nested routes with layout shells.</li>
+<li>Use route params for detail pages.</li>
+<li>Preserve navigation context when moving between list/detail.</li>
+</ul></article>
+  <article class="panel"><h3>State Patterns</h3><ul>
+<li>Local component state first.</li>
+<li>Context + reducer for shared domain state.</li>
+<li>Avoid prop drilling by moving shared state upward intentionally.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Concept Block B: Performance + Production Readiness">
+    <h2>Concept Block B: Performance + Production Readiness</h2>
+    <div class="columns">
+  <article class="panel"><h3>Core Web Vitals Baseline</h3><ul>
+<li>LCP target: &lt;= 2.5s.</li>
+<li>INP target: &lt;= 200ms.</li>
+<li>CLS target: &lt;= 0.1.</li>
+</ul></article>
+  <article class="panel"><h3>Deployment Mindset</h3><ul>
+<li>Build artifacts (dist) are immutable outputs.</li>
+<li>Use environment variables for API endpoints/secrets handling.</li>
+<li>Add error boundaries and lightweight logging for diagnostics.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 1: Add Routing + Detail Page to Task App">
+    <h2>Live Demo 1: Add Routing + Detail Page to Task App</h2>
+    <ol>
+<li>Install React Router and define layout route tree.</li>
+<li>Create index list route and task detail route.</li>
+<li>Navigate via Link and read params with useParams.</li>
+<li>Handle invalid IDs with clear fallback UI.</li>
+</ol>
+<pre class="code-block" data-lang="bash"><code>npm install react-router-dom</code></pre>
+<pre class="code-block" data-lang="jsx"><code>import { createBrowserRouter, RouterProvider } from &quot;react-router-dom&quot;;
+import Layout from &quot;./Layout&quot;;
+import TaskListPage from &quot;./TaskListPage&quot;;
+import TaskDetailPage from &quot;./TaskDetailPage&quot;;
+
+const router = createBrowserRouter([
+  {
+    path: &quot;/&quot;,
+    element: &lt;Layout /&gt;,
+    children: [
+      { index: true, element: &lt;TaskListPage /&gt; },
+      { path: &quot;tasks/:taskId&quot;, element: &lt;TaskDetailPage /&gt; }
+    ]
+  }
+]);
+
+export default function AppRouter() {
+  return &lt;RouterProvider router={router} /&gt;;
+}</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 1 Verify + Failure Modes">
+    <h2>Live Demo 1 Verify + Failure Modes</h2>
+    <div class="columns">
+  <article class="panel success"><h3>Verify</h3><ul>
+<li>Navigation changes URL and renders correct page.</li>
+<li>Refreshing detail route still loads correctly.</li>
+<li>Back/forward browser navigation works as expected.</li>
+</ul></article>
+  <article class="panel warning"><h3>Break Cases</h3><ul>
+<li>Missing route fallback causes blank screens.</li>
+<li>Incorrect relative links break nested navigation.</li>
+<li>Not validating route params leads to runtime errors.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 2: Fetch with Loading/Error/Retry + Simple Cache">
+    <h2>Live Demo 2: Fetch with Loading/Error/Retry + Simple Cache</h2>
+    <ol>
+<li>Build reusable usePosts hook.</li>
+<li>Expose loading/error/posts/retry API.</li>
+<li>Cache first successful response in ref.</li>
+<li>Render retry button on errors.</li>
+</ol>
+<pre class="code-block" data-lang="jsx"><code>import { useEffect, useRef, useState } from &quot;react&quot;;
+
+export function usePosts() {
+  const [state, setState] = useState({ loading: false, error: &quot;&quot;, posts: [] });
+  const cache = useRef(null);
+
+  const load = async () =&gt; {
+    if (cache.current) {
+      setState({ loading: false, error: &quot;&quot;, posts: cache.current });
+      return;
+    }
+    setState((prev) =&gt; ({ ...prev, loading: true, error: &quot;&quot; }));
+    try {
+      const response = await fetch(&quot;https://jsonplaceholder.typicode.com/posts?_limit=6&quot;);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const posts = await response.json();
+      cache.current = posts;
+      setState({ loading: false, error: &quot;&quot;, posts });
+    } catch (error) {
+      setState({ loading: false, error: error.message, posts: [] });
+    }
+  };
+
+  useEffect(() =&gt; {
+    load();
+  }, []);
+
+  return { ...state, retry: load };
+}</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 2 Verify + UX Checklist">
+    <h2>Live Demo 2 Verify + UX Checklist</h2>
+    <ul>
+<li>Initial render shows loading indicator.</li>
+<li>Network error shows retry action with clear message.</li>
+<li>Successful reload uses cached data when applicable.</li>
+<li>No unhandled promise rejection in console.</li>
+</ul>
+</section>
+<section class="slide" data-title="Deployment Walkthrough + Environment Strategy">
+    <h2>Deployment Walkthrough + Environment Strategy</h2>
+    <pre class="code-block" data-lang="bash"><code># production build
+npm run build
+
+# preview build output locally
+npm run preview
+
+# typical static hosting flow
+# dist/ directory is deployed to hosting provider</code></pre>
+<ul>
+<li>Keep per-environment config in .env files supported by toolchain.</li>
+<li>Do not expose secrets in frontend bundle.</li>
+<li>Run Lighthouse on production-like build before release.</li>
+</ul>
+</section>
+<section class="slide" data-title="Week 14 Pitfalls + Mini-Check">
+    <h2>Week 14 Pitfalls + Mini-Check</h2>
+    <div class="columns">
+  <article class="panel warning"><h3>Common Pitfalls</h3><ul>
+<li>Ignoring loading/error states in async screens.</li>
+<li>Shipping oversized bundles without code splitting.</li>
+<li>Skipping post-build performance checks.</li>
+</ul></article>
+  <article class="panel success"><h3>Mini-Check</h3><ol class="mini-quiz">
+  <li><strong>Q:</strong> Why nested routes? <strong>A:</strong> Shared layouts and clearer app structure.</li>
+  <li><strong>Q:</strong> Core Web Vitals target for CLS? <strong>A:</strong> 0.1 or lower.</li>
+  <li><strong>Q:</strong> Should frontend store secrets? <strong>A:</strong> No.</li>
+</ol></article>
+</div>
+</section>
+<section class="slide" data-title="Week 14 Wrap-Up">
+    <h2>Week 14 Wrap-Up</h2>
+    <ul>
+<li>You can structure a realistic React SPA with routing and async data.</li>
+<li>You can apply scalable state and performance-aware patterns.</li>
+<li>You can build and deploy frontend artifacts with production mindset.</li>
+</ul>
+<p><strong>Course Outcome:</strong> end-to-end readiness from semantic HTML to deployable React applications.</p>
+</section>
+    </main>
+
+    <div class="nav-wrap">
+        <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="nav-grid">
+            <button class="nav-button" id="first-slide">First</button>
+            <button class="nav-button" id="prev-slide">Previous</button>
+            <span class="page-number" id="page-number">1/1</span>
+            <button class="nav-button" id="next-slide">Next</button>
+            <button class="nav-button" id="last-slide">Last</button>
+            <input type="number" id="jump-page-input" min="1" value="1" aria-label="Jump to slide number">
+            <button id="jump-page-button">Jump</button>
+            <select id="jump-page-select" aria-label="Jump to slide by title"></select>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            if (slides.length === 0) return;
+
+            const storageKey = 'webtech_week14_master_2026';
+            const firstButton = document.getElementById('first-slide');
+            const prevButton = document.getElementById('prev-slide');
+            const nextButton = document.getElementById('next-slide');
+            const lastButton = document.getElementById('last-slide');
+            const pageNumber = document.getElementById('page-number');
+            const jumpInput = document.getElementById('jump-page-input');
+            const jumpButton = document.getElementById('jump-page-button');
+            const jumpSelect = document.getElementById('jump-page-select');
+            const progressFill = document.getElementById('progress-fill');
+
+            let currentIndex = 0;
+
+            const getSlideTitle = (slide, index) => {
+                const fromData = (slide.getAttribute('data-title') || '').trim();
+                if (fromData) return fromData;
+                const heading = slide.querySelector('h1, h2, h3');
+                if (heading && heading.textContent) return heading.textContent.trim().replace(/\s+/g, ' ');
+                return `Slide ${index + 1}`;
+            };
+
+            const saveIndex = () => {
+                try {
+                    localStorage.setItem(storageKey, String(currentIndex));
+                } catch (error) {
+                    // Ignore storage failures.
+                }
+            };
+
+            const readStoredIndex = () => {
+                try {
+                    const raw = localStorage.getItem(storageKey);
+                    const parsed = Number.parseInt(raw || '0', 10);
+                    return Number.isNaN(parsed) ? 0 : parsed;
+                } catch (error) {
+                    return 0;
+                }
+            };
+
+            const populateJumpSelect = () => {
+                jumpSelect.innerHTML = '';
+                slides.forEach((slide, index) => {
+                    const option = document.createElement('option');
+                    option.value = String(index);
+                    option.textContent = `${index + 1}. ${getSlideTitle(slide, index)}`;
+                    jumpSelect.appendChild(option);
+                });
+            };
+
+            const setSlide = (index) => {
+                currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+                slides.forEach((slide, slideIndex) => {
+                    const active = slideIndex === currentIndex;
+                    slide.classList.toggle('active', active);
+                    slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+                    if (active) slide.scrollTop = 0;
+                });
+
+                const humanIndex = currentIndex + 1;
+                pageNumber.textContent = `${humanIndex}/${slides.length}`;
+                jumpInput.value = String(humanIndex);
+                jumpSelect.value = String(currentIndex);
+
+                firstButton.disabled = currentIndex === 0;
+                prevButton.disabled = currentIndex === 0;
+                nextButton.disabled = currentIndex === slides.length - 1;
+                lastButton.disabled = currentIndex === slides.length - 1;
+
+                const progress = ((humanIndex) / slides.length) * 100;
+                progressFill.style.width = `${progress}%`;
+
+                saveIndex();
+            };
+
+            const jumpToInput = () => {
+                const page = Number.parseInt(jumpInput.value, 10);
+                if (!Number.isNaN(page)) {
+                    setSlide(page - 1);
+                }
+            };
+
+            firstButton.addEventListener('click', () => setSlide(0));
+            prevButton.addEventListener('click', () => setSlide(currentIndex - 1));
+            nextButton.addEventListener('click', () => setSlide(currentIndex + 1));
+            lastButton.addEventListener('click', () => setSlide(slides.length - 1));
+            jumpButton.addEventListener('click', jumpToInput);
+            jumpInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') jumpToInput();
+            });
+            jumpSelect.addEventListener('change', () => {
+                const target = Number.parseInt(jumpSelect.value, 10);
+                if (!Number.isNaN(target)) setSlide(target);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const target = event.target;
+                if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+                    return;
+                }
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+                    event.preventDefault();
+                    setSlide(currentIndex - 1);
+                } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+                    event.preventDefault();
+                    setSlide(currentIndex + 1);
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setSlide(0);
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setSlide(slides.length - 1);
+                }
+            });
+
+            let touchStartX = null;
+            let touchStartY = null;
+
+            document.addEventListener('touchstart', (event) => {
+                if (event.touches.length !== 1) return;
+                touchStartX = event.touches[0].clientX;
+                touchStartY = event.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (event) => {
+                if (touchStartX === null || touchStartY === null) return;
+                const dx = event.changedTouches[0].clientX - touchStartX;
+                const dy = event.changedTouches[0].clientY - touchStartY;
+                const horizontalSwipe = Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.2;
+                if (horizontalSwipe) {
+                    if (dx < 0) setSlide(currentIndex + 1);
+                    if (dx > 0) setSlide(currentIndex - 1);
+                }
+                touchStartX = null;
+                touchStartY = null;
+            }, { passive: true });
+
+            const copyText = async (text) => {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+                const fallback = document.createElement('textarea');
+                fallback.value = text;
+                fallback.setAttribute('readonly', '');
+                fallback.style.position = 'absolute';
+                fallback.style.left = '-9999px';
+                document.body.appendChild(fallback);
+                fallback.select();
+                document.execCommand('copy');
+                document.body.removeChild(fallback);
+            };
+
+            document.querySelectorAll('.code-block').forEach((block) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'copy-button';
+                button.textContent = 'Copy';
+
+                button.addEventListener('click', async () => {
+                    const codeNode = block.querySelector('code');
+                    const text = (codeNode ? codeNode.textContent : block.textContent) || '';
+                    try {
+                        await copyText(text.trimEnd());
+                        button.textContent = 'Copied';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    } catch (error) {
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    }
+                });
+
+                block.appendChild(button);
+            });
+
+            populateJumpSelect();
+            const restoredIndex = readStoredIndex();
+            setSlide(restoredIndex);
+        });
+    </script>
+</body>
+</html>

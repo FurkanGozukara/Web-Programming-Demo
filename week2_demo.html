@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Form</title>
+    <style>
+        :root {
+            --bg-start: #eef7ff;
+            --bg-mid: #f7fbf6;
+            --bg-end: #fff2e4;
+            --card-bg: #ffffff;
+            --text: #1f2a37;
+            --muted: #5a6b7d;
+            --line: #d7e0ea;
+            --focus: #1d7ea4;
+            --danger: #b42318;
+            --button-start: #0d8b95;
+            --button-end: #1f6fb2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 45%, var(--bg-end) 100%);
+            color: var(--text);
+            font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        .panel {
+            width: min(540px, 100%);
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 28px 60px -30px rgba(27, 49, 77, 0.5);
+            padding: 1.75rem 1.5rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.65rem, 3vw, 2rem);
+            letter-spacing: 0.01em;
+        }
+
+        .subtitle {
+            margin: 0.35rem 0 1.25rem;
+            color: var(--muted);
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        fieldset {
+            margin: 0;
+            padding: 1rem;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        legend {
+            padding: 0 0.35rem;
+            font-weight: 700;
+            color: #24536d;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        input:not([type="checkbox"]) {
+            width: 100%;
+            border: 1px solid #b8c5d4;
+            border-radius: 10px;
+            padding: 0.68rem 0.75rem;
+            font: inherit;
+            color: inherit;
+            background: #fff;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        input:not([type="checkbox"]):focus {
+            outline: none;
+            border-color: var(--focus);
+            box-shadow: 0 0 0 3px rgba(29, 126, 164, 0.2);
+        }
+
+        input[aria-invalid="true"] {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+        }
+
+        .hint {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .toggle-row input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            accent-color: #1f6fb2;
+        }
+
+        .toggle-row label {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #355066;
+            cursor: pointer;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 0.75rem 0.95rem;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(115deg, var(--button-start), var(--button-end));
+            transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -14px rgba(14, 69, 120, 0.9);
+        }
+
+        button:focus-visible {
+            outline: 3px solid rgba(29, 126, 164, 0.28);
+            outline-offset: 2px;
+        }
+
+        #formError {
+            min-height: 1.35rem;
+            margin: 0;
+            color: var(--danger);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <main class="panel">
+        <h1>Student Registration</h1>
+        <p class="subtitle">Create your account to access class resources and updates.</p>
+
+        <form id="registrationForm" action="/" method="post">
+            <fieldset>
+                <legend>Account Details</legend>
+
+                <label for="fullName">Full name</label>
+                <input id="fullName" name="fullName" type="text" required minlength="3" autocomplete="name" placeholder="Jane Doe" />
+
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required minlength="8" pattern=".*[A-Z].*" title="Password must be at least 8 characters and include at least one uppercase letter." aria-describedby="passwordHint" autocomplete="new-password" />
+                <p id="passwordHint" class="hint">Use at least 8 characters and include one uppercase letter.</p>
+
+                <label for="confirmPassword">Re-enter Password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" required aria-describedby="confirmPasswordHint" autocomplete="new-password" />
+                <p id="confirmPasswordHint" class="hint">Type the same password again to confirm.</p>
+                <div class="toggle-row">
+                    <input id="showPasswords" name="showPasswords" type="checkbox" />
+                    <label for="showPasswords">Show passwords</label>
+                </div>
+
+                <label for="studentId">Student ID</label>
+                <input id="studentId" name="studentId" type="text" pattern="^[0-9]{8}$" inputmode="numeric" required placeholder="8 digits" />
+                <p class="hint">Student ID must be exactly 8 digits.</p>
+            </fieldset>
+
+            <button type="submit">Create account</button>
+            <p id="formError" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <script src="week2.js"></script>
+</body>
+</html>

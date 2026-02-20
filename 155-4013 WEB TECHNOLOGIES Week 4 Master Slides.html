@@ -1,0 +1,741 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4: Responsive Design + Modern Media and Container Thinking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #071b2d;
+            --bg-2: #0d3048;
+            --bg-3: #11506b;
+            --card-bg: #ffffff;
+            --text-strong: #102235;
+            --text-muted: #355066;
+            --accent: #1279a9;
+            --accent-soft: #e9f5ff;
+            --warning: #fff4e8;
+            --warning-border: #ffd8b4;
+            --ok: #e9fff4;
+            --ok-border: #b8f0d2;
+            --line: #d3e1ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', sans-serif;
+            color: var(--text-strong);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(10, 182, 160, 0.24), transparent 34%),
+                radial-gradient(circle at 84% 10%, rgba(243, 145, 60, 0.22), transparent 34%),
+                linear-gradient(140deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+            overflow: hidden;
+        }
+
+        .top-bar {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #e8f6ff;
+            background: rgba(7, 21, 34, 0.72);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+        }
+
+        .course-label {
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .deck-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: right;
+        }
+
+        .deck-shell {
+            position: fixed;
+            inset: 64px 0 78px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            width: min(1240px, 95vw);
+            height: min(calc(100vh - 164px), 920px);
+            background: linear-gradient(162deg, #f8fbff, #ffffff);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 18px;
+            box-shadow: 0 18px 46px rgba(5, 22, 36, 0.35);
+            display: none;
+            overflow-y: auto;
+            padding: 26px 30px 36px;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+            letter-spacing: -0.01em;
+            color: #0f2940;
+        }
+
+        h1 {
+            font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 9px;
+            margin-bottom: 14px;
+        }
+
+        h3 {
+            font-size: clamp(1rem, 1.5vw, 1.22rem);
+            margin-bottom: 8px;
+        }
+
+        p {
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 14px;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 14px;
+            color: #2e485f;
+            line-height: 1.62;
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: #224560;
+            margin-bottom: 16px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pill {
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #d7e8f4;
+            background: #f3f9ff;
+            color: #2b5676;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f8fbff;
+            padding: 12px 14px;
+        }
+
+        .panel.warning {
+            background: var(--warning);
+            border-color: var(--warning-border);
+        }
+
+        .panel.success {
+            background: var(--ok);
+            border-color: var(--ok-border);
+        }
+
+        .code-block {
+            margin: 0 0 14px;
+            padding: 13px 14px 14px;
+            border-radius: 10px;
+            border: 1px solid #c5d2db;
+            background: #f2f6f8;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            position: relative;
+            white-space: pre;
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: sticky;
+            left: 100%;
+            top: 2px;
+            float: right;
+            transform: translateY(-2px);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #4c6b83;
+            background: #e9f1f7;
+            border: 1px solid #cfdeea;
+        }
+
+        .mini-quiz li strong {
+            color: #11344e;
+        }
+
+        .nav-wrap {
+            position: fixed;
+            inset: auto 0 0 0;
+            z-index: 40;
+            background: rgba(8, 23, 37, 0.92);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 9px 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-grid {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button,
+        #jump-page-button {
+            padding: 8px 12px;
+            min-width: 70px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .nav-button:hover,
+        #jump-page-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-button:disabled,
+        #jump-page-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            min-width: 96px;
+            text-align: center;
+            color: #e6f5ff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        #jump-page-input,
+        #jump-page-select {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f2940;
+            font: inherit;
+            font-size: 0.9rem;
+        }
+
+        #jump-page-input {
+            width: 74px;
+            text-align: center;
+        }
+
+        #jump-page-select {
+            min-width: 240px;
+            max-width: min(74vw, 460px);
+        }
+
+        .progress-track {
+            width: min(1240px, 95vw);
+            height: 4px;
+            margin: 0 auto;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #3fc8ff, #8be5ff);
+            transition: width 0.2s ease;
+        }
+
+        .copy-button {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            border: 1px solid #c7d6e2;
+            background: #ffffff;
+            color: #4d6477;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .code-block:hover .copy-button,
+        .code-block:focus-within .copy-button {
+            opacity: 1;
+        }
+
+        @media (max-width: 920px) {
+            .top-bar {
+                height: 72px;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 2px;
+            }
+
+            .deck-title {
+                text-align: left;
+                width: 100%;
+            }
+
+            .deck-shell {
+                inset: 72px 0 108px;
+                padding: 8px;
+            }
+
+            .slide {
+                width: 97vw;
+                height: calc(100vh - 190px);
+                padding: 18px 16px 24px;
+                border-radius: 14px;
+            }
+
+            #jump-page-select {
+                min-width: 180px;
+                max-width: 92vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="course-label">155-4013 WEB TECHNOLOGIES</div>
+        <div class="deck-title">Week 4: Responsive Design + Modern Media and Container Thinking</div>
+    </header>
+
+    <main class="deck-shell" id="deck-shell">
+<section class="slide title-slide" data-title="Week 4: Responsive Design + Modern Media/Container Thinking">
+    <h1>Week 4: Responsive Design + Modern Media/Container Thinking</h1>
+    <p class="lead">Goal: create interfaces that adapt to screens, containers, and user preferences without breaking usability.</p>
+<ul>
+<li>Use mobile-first CSS and progressive enhancement.</li>
+<li>Use media queries for viewport + preference adaptation.</li>
+<li>Use responsive images with srcset, sizes, and picture.</li>
+<li>Apply container-aware thinking for reusable components.</li>
+</ul>
+</section>
+<section class="slide" data-title="Concept Block A: Mobile-First + Media Queries">
+    <h2>Concept Block A: Mobile-First + Media Queries</h2>
+    <div class="columns">
+  <article class="panel"><h3>Mobile-First Flow</h3><ol>
+<li>Start with small-screen base styles.</li>
+<li>Add min-width breakpoints for larger layouts.</li>
+<li>Enhance interactions when space allows.</li>
+</ol></article>
+  <article class="panel"><h3>Queries Beyond Width</h3><ul>
+<li>prefers-reduced-motion</li>
+<li>prefers-color-scheme</li>
+<li>orientation</li>
+<li>pointer/hover capabilities (when needed)</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Concept Block B: Fluid Sizing + Container Thinking">
+    <h2>Concept Block B: Fluid Sizing + Container Thinking</h2>
+    <div class="columns">
+  <article class="panel"><h3>Fluid CSS</h3><ul>
+<li>Use percentages and max-width for scalable containers.</li>
+<li>Use clamp() for fluid typography and spacing.</li>
+<li>Avoid fixed pixel-only layouts.</li>
+</ul></article>
+  <article class="panel"><h3>Container Thinking</h3><ul>
+<li>Components should adapt based on available local space.</li>
+<li>Container queries reduce global breakpoint complexity.</li>
+<li>Design reusable cards/modules independent of full page width.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 1 Setup: Convert Static Layout to Mobile-First">
+    <h2>Live Demo 1 Setup: Convert Static Layout to Mobile-First</h2>
+    <ol>
+<li>Create base single-column layout for mobile.</li>
+<li>Use clamp() for spacing and type scale.</li>
+<li>Add one tablet breakpoint for two-column desktop view.</li>
+<li>Resize browser and inspect behavior at 360px, 768px, 1200px.</li>
+</ol>
+</section>
+<section class="slide" data-title="Live Demo 1 Complete HTML">
+    <h2>Live Demo 1 Complete HTML</h2>
+    <pre class="code-block" data-lang="html"><code>&lt;main class=&quot;layout&quot;&gt;
+  &lt;article class=&quot;post&quot;&gt;
+    &lt;h1&gt;Campus Event Highlights&lt;/h1&gt;
+    &lt;p&gt;Discover workshops, seminars, and club activities this week.&lt;/p&gt;
+  &lt;/article&gt;
+  &lt;aside class=&quot;sidebar&quot;&gt;
+    &lt;h2&gt;Quick Links&lt;/h2&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href=&quot;#&quot;&gt;Schedule&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#&quot;&gt;Speakers&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href=&quot;#&quot;&gt;Registration&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/aside&gt;
+&lt;/main&gt;</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 1 Complete CSS">
+    <h2>Live Demo 1 Complete CSS</h2>
+    <pre class="code-block" data-lang="css"><code>:root {
+  --space: clamp(0.9rem, 1.5vw, 1.3rem);
+  --text-size: clamp(1rem, 1.2vw, 1.12rem);
+}
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f8fb; }
+.layout { display: grid; gap: var(--space); padding: var(--space); }
+.post, .sidebar {
+  background: #fff;
+  border: 1px solid #d4e0ea;
+  border-radius: 12px;
+  padding: var(--space);
+  font-size: var(--text-size);
+}
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 1 Verification + Failure Modes">
+    <h2>Live Demo 1 Verification + Failure Modes</h2>
+    <div class="columns">
+  <article class="panel success"><h3>Verify</h3><ol>
+<li>No horizontal scroll at small widths.</li>
+<li>Readable line length on desktop.</li>
+<li>Spacing scales smoothly with viewport.</li>
+</ol></article>
+  <article class="panel warning"><h3>Break Cases</h3><ul>
+<li>Fixed widths force overflow on small screens.</li>
+<li>Typography too small on mobile harms readability.</li>
+<li>Only one breakpoint causes awkward intermediate layouts.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 2: Responsive Hero with picture + srcset">
+    <h2>Live Demo 2: Responsive Hero with picture + srcset</h2>
+    <pre class="code-block" data-lang="html"><code>&lt;picture&gt;
+  &lt;source
+    media=&quot;(min-width: 960px)&quot;
+    srcset=&quot;hero-wide-960.jpg 960w, hero-wide-1600.jpg 1600w&quot;
+    sizes=&quot;(min-width: 1200px) 1100px, 90vw&quot; /&gt;
+  &lt;source
+    media=&quot;(min-width: 600px)&quot;
+    srcset=&quot;hero-medium-640.jpg 640w, hero-medium-960.jpg 960w&quot;
+    sizes=&quot;90vw&quot; /&gt;
+  &lt;img
+    src=&quot;hero-mobile-480.jpg&quot;
+    srcset=&quot;hero-mobile-480.jpg 480w, hero-mobile-640.jpg 640w&quot;
+    sizes=&quot;100vw&quot;
+    alt=&quot;Students collaborating in a computer lab&quot;
+    loading=&quot;lazy&quot;
+    decoding=&quot;async&quot; /&gt;
+&lt;/picture&gt;</code></pre>
+<ol>
+<li>Prepare multiple image sizes and crops.</li>
+<li>Use picture sources for art direction by breakpoint.</li>
+<li>Use sizes attribute so browser chooses efficient resource.</li>
+<li>Verify chosen image in DevTools Network panel.</li>
+</ol>
+</section>
+<section class="slide" data-title="Week 4 Pitfalls + Mini-Check">
+    <h2>Week 4 Pitfalls + Mini-Check</h2>
+    <div class="columns">
+  <article class="panel warning"><h3>Common Pitfalls</h3><ul>
+<li>Designing for one resolution only.</li>
+<li>Ignoring reduced-motion preference.</li>
+<li>Using oversized images on mobile.</li>
+</ul></article>
+  <article class="panel success"><h3>Mini-Check</h3><ol class="mini-quiz">
+  <li><strong>Q:</strong> Why mobile-first? <strong>A:</strong> Strong baseline and simpler progressive enhancement.</li>
+  <li><strong>Q:</strong> What does sizes do? <strong>A:</strong> Informs browser about rendered image width.</li>
+  <li><strong>Q:</strong> Why test on real devices? <strong>A:</strong> Emulation misses some performance/input realities.</li>
+</ol></article>
+</div>
+</section>
+<section class="slide" data-title="Week 4 Wrap-Up">
+    <h2>Week 4 Wrap-Up</h2>
+    <ul>
+<li>You can build fluid, mobile-first layouts.</li>
+<li>You can deliver right-sized responsive images.</li>
+<li>You can test responsiveness with a practical QA checklist.</li>
+</ul>
+<p><strong>Prepare for Week 5:</strong> Flexbox deep dive and alignment patterns.</p>
+</section>
+    </main>
+
+    <div class="nav-wrap">
+        <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="nav-grid">
+            <button class="nav-button" id="first-slide">First</button>
+            <button class="nav-button" id="prev-slide">Previous</button>
+            <span class="page-number" id="page-number">1/1</span>
+            <button class="nav-button" id="next-slide">Next</button>
+            <button class="nav-button" id="last-slide">Last</button>
+            <input type="number" id="jump-page-input" min="1" value="1" aria-label="Jump to slide number">
+            <button id="jump-page-button">Jump</button>
+            <select id="jump-page-select" aria-label="Jump to slide by title"></select>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            if (slides.length === 0) return;
+
+            const storageKey = 'webtech_week4_master_2026';
+            const firstButton = document.getElementById('first-slide');
+            const prevButton = document.getElementById('prev-slide');
+            const nextButton = document.getElementById('next-slide');
+            const lastButton = document.getElementById('last-slide');
+            const pageNumber = document.getElementById('page-number');
+            const jumpInput = document.getElementById('jump-page-input');
+            const jumpButton = document.getElementById('jump-page-button');
+            const jumpSelect = document.getElementById('jump-page-select');
+            const progressFill = document.getElementById('progress-fill');
+
+            let currentIndex = 0;
+
+            const getSlideTitle = (slide, index) => {
+                const fromData = (slide.getAttribute('data-title') || '').trim();
+                if (fromData) return fromData;
+                const heading = slide.querySelector('h1, h2, h3');
+                if (heading && heading.textContent) return heading.textContent.trim().replace(/\s+/g, ' ');
+                return `Slide ${index + 1}`;
+            };
+
+            const saveIndex = () => {
+                try {
+                    localStorage.setItem(storageKey, String(currentIndex));
+                } catch (error) {
+                    // Ignore storage failures.
+                }
+            };
+
+            const readStoredIndex = () => {
+                try {
+                    const raw = localStorage.getItem(storageKey);
+                    const parsed = Number.parseInt(raw || '0', 10);
+                    return Number.isNaN(parsed) ? 0 : parsed;
+                } catch (error) {
+                    return 0;
+                }
+            };
+
+            const populateJumpSelect = () => {
+                jumpSelect.innerHTML = '';
+                slides.forEach((slide, index) => {
+                    const option = document.createElement('option');
+                    option.value = String(index);
+                    option.textContent = `${index + 1}. ${getSlideTitle(slide, index)}`;
+                    jumpSelect.appendChild(option);
+                });
+            };
+
+            const setSlide = (index) => {
+                currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+                slides.forEach((slide, slideIndex) => {
+                    const active = slideIndex === currentIndex;
+                    slide.classList.toggle('active', active);
+                    slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+                    if (active) slide.scrollTop = 0;
+                });
+
+                const humanIndex = currentIndex + 1;
+                pageNumber.textContent = `${humanIndex}/${slides.length}`;
+                jumpInput.value = String(humanIndex);
+                jumpSelect.value = String(currentIndex);
+
+                firstButton.disabled = currentIndex === 0;
+                prevButton.disabled = currentIndex === 0;
+                nextButton.disabled = currentIndex === slides.length - 1;
+                lastButton.disabled = currentIndex === slides.length - 1;
+
+                const progress = ((humanIndex) / slides.length) * 100;
+                progressFill.style.width = `${progress}%`;
+
+                saveIndex();
+            };
+
+            const jumpToInput = () => {
+                const page = Number.parseInt(jumpInput.value, 10);
+                if (!Number.isNaN(page)) {
+                    setSlide(page - 1);
+                }
+            };
+
+            firstButton.addEventListener('click', () => setSlide(0));
+            prevButton.addEventListener('click', () => setSlide(currentIndex - 1));
+            nextButton.addEventListener('click', () => setSlide(currentIndex + 1));
+            lastButton.addEventListener('click', () => setSlide(slides.length - 1));
+            jumpButton.addEventListener('click', jumpToInput);
+            jumpInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') jumpToInput();
+            });
+            jumpSelect.addEventListener('change', () => {
+                const target = Number.parseInt(jumpSelect.value, 10);
+                if (!Number.isNaN(target)) setSlide(target);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const target = event.target;
+                if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+                    return;
+                }
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+                    event.preventDefault();
+                    setSlide(currentIndex - 1);
+                } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+                    event.preventDefault();
+                    setSlide(currentIndex + 1);
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setSlide(0);
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setSlide(slides.length - 1);
+                }
+            });
+
+            let touchStartX = null;
+            let touchStartY = null;
+
+            document.addEventListener('touchstart', (event) => {
+                if (event.touches.length !== 1) return;
+                touchStartX = event.touches[0].clientX;
+                touchStartY = event.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (event) => {
+                if (touchStartX === null || touchStartY === null) return;
+                const dx = event.changedTouches[0].clientX - touchStartX;
+                const dy = event.changedTouches[0].clientY - touchStartY;
+                const horizontalSwipe = Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.2;
+                if (horizontalSwipe) {
+                    if (dx < 0) setSlide(currentIndex + 1);
+                    if (dx > 0) setSlide(currentIndex - 1);
+                }
+                touchStartX = null;
+                touchStartY = null;
+            }, { passive: true });
+
+            const copyText = async (text) => {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+                const fallback = document.createElement('textarea');
+                fallback.value = text;
+                fallback.setAttribute('readonly', '');
+                fallback.style.position = 'absolute';
+                fallback.style.left = '-9999px';
+                document.body.appendChild(fallback);
+                fallback.select();
+                document.execCommand('copy');
+                document.body.removeChild(fallback);
+            };
+
+            document.querySelectorAll('.code-block').forEach((block) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'copy-button';
+                button.textContent = 'Copy';
+
+                button.addEventListener('click', async () => {
+                    const codeNode = block.querySelector('code');
+                    const text = (codeNode ? codeNode.textContent : block.textContent) || '';
+                    try {
+                        await copyText(text.trimEnd());
+                        button.textContent = 'Copied';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    } catch (error) {
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    }
+                });
+
+                block.appendChild(button);
+            });
+
+            populateJumpSelect();
+            const restoredIndex = readStoredIndex();
+            setSlide(restoredIndex);
+        });
+    </script>
+</body>
+</html>

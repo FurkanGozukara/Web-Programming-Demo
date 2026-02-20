@@ -1,0 +1,796 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 13: React Fundamentals (Modern React with Vite)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #071b2d;
+            --bg-2: #0d3048;
+            --bg-3: #11506b;
+            --card-bg: #ffffff;
+            --text-strong: #102235;
+            --text-muted: #355066;
+            --accent: #1279a9;
+            --accent-soft: #e9f5ff;
+            --warning: #fff4e8;
+            --warning-border: #ffd8b4;
+            --ok: #e9fff4;
+            --ok-border: #b8f0d2;
+            --line: #d3e1ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', sans-serif;
+            color: var(--text-strong);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(10, 182, 160, 0.24), transparent 34%),
+                radial-gradient(circle at 84% 10%, rgba(243, 145, 60, 0.22), transparent 34%),
+                linear-gradient(140deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+            overflow: hidden;
+        }
+
+        .top-bar {
+            position: fixed;
+            inset: 0 0 auto 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            color: #e8f6ff;
+            background: rgba(7, 21, 34, 0.72);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            z-index: 30;
+        }
+
+        .course-label {
+            font-size: 0.9rem;
+            letter-spacing: 0.02em;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .deck-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: right;
+        }
+
+        .deck-shell {
+            position: fixed;
+            inset: 64px 0 78px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide {
+            width: min(1240px, 95vw);
+            height: min(calc(100vh - 164px), 920px);
+            background: linear-gradient(162deg, #f8fbff, #ffffff);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 18px;
+            box-shadow: 0 18px 46px rgba(5, 22, 36, 0.35);
+            display: none;
+            overflow-y: auto;
+            padding: 26px 30px 36px;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+            letter-spacing: -0.01em;
+            color: #0f2940;
+        }
+
+        h1 {
+            font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 9px;
+            margin-bottom: 14px;
+        }
+
+        h3 {
+            font-size: clamp(1rem, 1.5vw, 1.22rem);
+            margin-bottom: 8px;
+        }
+
+        p {
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 14px;
+        }
+
+        ul, ol {
+            margin-top: 0;
+            margin-bottom: 14px;
+            color: #2e485f;
+            line-height: 1.62;
+            padding-left: 1.2rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: #224560;
+            margin-bottom: 16px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pill {
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid #d7e8f4;
+            background: #f3f9ff;
+            color: #2b5676;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #f8fbff;
+            padding: 12px 14px;
+        }
+
+        .panel.warning {
+            background: var(--warning);
+            border-color: var(--warning-border);
+        }
+
+        .panel.success {
+            background: var(--ok);
+            border-color: var(--ok-border);
+        }
+
+        .code-block {
+            margin: 0 0 14px;
+            padding: 13px 14px 14px;
+            border-radius: 10px;
+            border: 1px solid #c5d2db;
+            background: #f2f6f8;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            position: relative;
+            white-space: pre;
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: sticky;
+            left: 100%;
+            top: 2px;
+            float: right;
+            transform: translateY(-2px);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #4c6b83;
+            background: #e9f1f7;
+            border: 1px solid #cfdeea;
+        }
+
+        .mini-quiz li strong {
+            color: #11344e;
+        }
+
+        .nav-wrap {
+            position: fixed;
+            inset: auto 0 0 0;
+            z-index: 40;
+            background: rgba(8, 23, 37, 0.92);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 9px 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-grid {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-button,
+        #jump-page-button {
+            padding: 8px 12px;
+            min-width: 70px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .nav-button:hover,
+        #jump-page-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-button:disabled,
+        #jump-page-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .page-number {
+            min-width: 96px;
+            text-align: center;
+            color: #e6f5ff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        #jump-page-input,
+        #jump-page-select {
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f2940;
+            font: inherit;
+            font-size: 0.9rem;
+        }
+
+        #jump-page-input {
+            width: 74px;
+            text-align: center;
+        }
+
+        #jump-page-select {
+            min-width: 240px;
+            max-width: min(74vw, 460px);
+        }
+
+        .progress-track {
+            width: min(1240px, 95vw);
+            height: 4px;
+            margin: 0 auto;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #3fc8ff, #8be5ff);
+            transition: width 0.2s ease;
+        }
+
+        .copy-button {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            border: 1px solid #c7d6e2;
+            background: #ffffff;
+            color: #4d6477;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .code-block:hover .copy-button,
+        .code-block:focus-within .copy-button {
+            opacity: 1;
+        }
+
+        @media (max-width: 920px) {
+            .top-bar {
+                height: 72px;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 2px;
+            }
+
+            .deck-title {
+                text-align: left;
+                width: 100%;
+            }
+
+            .deck-shell {
+                inset: 72px 0 108px;
+                padding: 8px;
+            }
+
+            .slide {
+                width: 97vw;
+                height: calc(100vh - 190px);
+                padding: 18px 16px 24px;
+                border-radius: 14px;
+            }
+
+            #jump-page-select {
+                min-width: 180px;
+                max-width: 92vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="course-label">155-4013 WEB TECHNOLOGIES</div>
+        <div class="deck-title">Week 13: React Fundamentals (Modern React with Vite)</div>
+    </header>
+
+    <main class="deck-shell" id="deck-shell">
+<section class="slide title-slide" data-title="Week 13: React Fundamentals (Modern React with Vite)">
+    <h1>Week 13: React Fundamentals (Modern React with Vite)</h1>
+    <p class="lead">Goal: build React components with hooks, understand render flow, and manage forms/state correctly.</p>
+<ul>
+<li>Apply JSX rules and component composition cleanly.</li>
+<li>Use props, useState, and state lifting patterns.</li>
+<li>Use useEffect for external synchronization only.</li>
+<li>Build interactive forms and lists with stable keys.</li>
+</ul>
+</section>
+<section class="slide" data-title="Concept Block A: React Mental Model">
+    <h2>Concept Block A: React Mental Model</h2>
+    <div class="columns">
+  <article class="panel"><h3>Core Idea</h3><ul>
+<li>UI is a function of current state.</li>
+<li>Render should be pure and deterministic.</li>
+<li>Events trigger state updates -&gt; React re-renders.</li>
+</ul></article>
+  <article class="panel"><h3>Component Design</h3><ul>
+<li>Keep components focused and composable.</li>
+<li>Pass data downward with props.</li>
+<li>Lift shared state to nearest common ancestor.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Concept Block B: Effects, Forms, and List Rendering">
+    <h2>Concept Block B: Effects, Forms, and List Rendering</h2>
+    <div class="columns">
+  <article class="panel"><h3>useEffect Rules</h3><ul>
+<li>Use for side effects: network, storage, subscriptions.</li>
+<li>Always understand dependency array implications.</li>
+<li>Provide cleanup when needed.</li>
+</ul></article>
+  <article class="panel"><h3>Forms + Lists</h3><ul>
+<li>Controlled inputs improve predictability.</li>
+<li>Use unique stable keys for list items.</li>
+<li>Avoid storing unnecessary derived state.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 1 Setup: Task Tracker App (Add/Edit/Delete)">
+    <h2>Live Demo 1 Setup: Task Tracker App (Add/Edit/Delete)</h2>
+    <ol>
+<li>Scaffold project with Vite React template.</li>
+<li>Create App component with tasks and input state.</li>
+<li>Implement add, edit, delete, and toggle actions.</li>
+<li>Discuss derived state vs source of truth.</li>
+</ol>
+<pre class="code-block" data-lang="bash"><code>npm create vite@latest week13-task-tracker -- --template react
+cd week13-task-tracker
+npm install
+npm run dev</code></pre>
+<p><strong>Current guidance:</strong> Create React App is deprecated for new apps; use frameworks or build tools such as Vite.</p>
+</section>
+<section class="slide" data-title="Live Demo 1 Complete Code: main.jsx + App.jsx">
+    <h2>Live Demo 1 Complete Code: main.jsx + App.jsx</h2>
+    <p><strong>main.jsx</strong></p>
+<pre class="code-block" data-lang="jsx"><code>import React from &quot;react&quot;;
+import ReactDOM from &quot;react-dom/client&quot;;
+import App from &quot;./App&quot;;
+
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;React.StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/React.StrictMode&gt;
+);</code></pre>
+<p><strong>App.jsx</strong></p>
+<pre class="code-block" data-lang="jsx"><code>import { useState } from &quot;react&quot;;
+
+export default function App() {
+  const [tasks, setTasks] = useState([
+    { id: 1, title: &quot;Read Week 13 slides&quot;, done: false }
+  ]);
+  const [title, setTitle] = useState(&quot;&quot;);
+  const [editingId, setEditingId] = useState(null);
+
+  const addTask = (event) =&gt; {
+    event.preventDefault();
+    const value = title.trim();
+    if (!value) return;
+    setTasks((prev) =&gt; [...prev, { id: Date.now(), title: value, done: false }]);
+    setTitle(&quot;&quot;);
+  };
+
+  const removeTask = (id) =&gt; setTasks((prev) =&gt; prev.filter((task) =&gt; task.id !== id));
+  const toggleTask = (id) =&gt;
+    setTasks((prev) =&gt;
+      prev.map((task) =&gt; (task.id === id ? { ...task, done: !task.done } : task))
+    );
+
+  const saveEdit = (id, nextTitle) =&gt; {
+    setTasks((prev) =&gt;
+      prev.map((task) =&gt; (task.id === id ? { ...task, title: nextTitle.trim() || task.title } : task))
+    );
+    setEditingId(null);
+  };
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Task Tracker&lt;/h1&gt;
+      &lt;form onSubmit={addTask}&gt;
+        &lt;input
+          value={title}
+          onChange={(event) =&gt; setTitle(event.target.value)}
+          placeholder=&quot;Add a task&quot;
+        /&gt;
+        &lt;button type=&quot;submit&quot;&gt;Add&lt;/button&gt;
+      &lt;/form&gt;
+
+      &lt;ul&gt;
+        {tasks.map((task) =&gt; (
+          &lt;li key={task.id}&gt;
+            &lt;label&gt;
+              &lt;input
+                type=&quot;checkbox&quot;
+                checked={task.done}
+                onChange={() =&gt; toggleTask(task.id)}
+              /&gt;
+              {editingId === task.id ? (
+                &lt;input
+                  defaultValue={task.title}
+                  onBlur={(event) =&gt; saveEdit(task.id, event.target.value)}
+                  autoFocus
+                /&gt;
+              ) : (
+                &lt;span&gt;{task.title}&lt;/span&gt;
+              )}
+            &lt;/label&gt;
+            &lt;button onClick={() =&gt; setEditingId(task.id)}&gt;Edit&lt;/button&gt;
+            &lt;button onClick={() =&gt; removeTask(task.id)}&gt;Delete&lt;/button&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 1 Verify + Failure Modes">
+    <h2>Live Demo 1 Verify + Failure Modes</h2>
+    <div class="columns">
+  <article class="panel success"><h3>Verify</h3><ul>
+<li>Can add, edit, complete, and delete tasks.</li>
+<li>Each list item updates independently.</li>
+<li>No React key warnings in console.</li>
+</ul></article>
+  <article class="panel warning"><h3>Break Cases</h3><ul>
+<li>Using array index as key can misalign state.</li>
+<li>Storing duplicated derived state causes drift.</li>
+<li>Infinite re-render from state update in render path.</li>
+</ul></article>
+</div>
+</section>
+<section class="slide" data-title="Live Demo 2: Persist Tasks with localStorage + useEffect">
+    <h2>Live Demo 2: Persist Tasks with localStorage + useEffect</h2>
+    <ol>
+<li>Extract localStorage read into lazy useState initializer.</li>
+<li>Persist state changes in useEffect dependency on tasks.</li>
+<li>Explain why useEffect is for side effects, not data derivation.</li>
+</ol>
+<pre class="code-block" data-lang="jsx"><code>import { useEffect, useState } from &quot;react&quot;;
+
+const STORAGE_KEY = &quot;week13_tasks&quot;;
+
+function useStoredTasks(defaultValue) {
+  const [tasks, setTasks] = useState(() =&gt; {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : defaultValue;
+  });
+
+  useEffect(() =&gt; {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks]);
+
+  return [tasks, setTasks];
+}</code></pre>
+</section>
+<section class="slide" data-title="Live Demo 2 Verify + Effect Checklist">
+    <h2>Live Demo 2 Verify + Effect Checklist</h2>
+    <ul>
+<li>Reload page and confirm tasks persist.</li>
+<li>Check no unnecessary effect reruns from unstable dependencies.</li>
+<li>Confirm JSON parsing fallback when storage is empty.</li>
+<li>Keep side-effect logic isolated from render logic.</li>
+</ul>
+</section>
+<section class="slide" data-title="Week 13 Pitfalls + Mini-Check">
+    <h2>Week 13 Pitfalls + Mini-Check</h2>
+    <div class="columns">
+  <article class="panel warning"><h3>Common Pitfalls</h3><ul>
+<li>Missing dependencies in useEffect.</li>
+<li>Putting too much state in one component.</li>
+<li>Mutating state objects/arrays directly.</li>
+</ul></article>
+  <article class="panel success"><h3>Mini-Check</h3><ol class="mini-quiz">
+  <li><strong>Q:</strong> Why stable keys? <strong>A:</strong> Correct reconciliation and state association.</li>
+  <li><strong>Q:</strong> useEffect for pure calculations? <strong>A:</strong> No, use direct render-time calculation or memoization when needed.</li>
+  <li><strong>Q:</strong> Controlled input means? <strong>A:</strong> Input value is driven by React state.</li>
+</ol></article>
+</div>
+</section>
+<section class="slide" data-title="Week 13 Wrap-Up">
+    <h2>Week 13 Wrap-Up</h2>
+    <ul>
+<li>You can build functional React components with hooks and predictable state.</li>
+<li>You can manage forms and list rendering correctly.</li>
+<li>You can persist UI state safely using effects.</li>
+</ul>
+<p><strong>Prepare for Week 14:</strong> routing, data fetching strategies, state architecture, performance, and deployment.</p>
+</section>
+    </main>
+
+    <div class="nav-wrap">
+        <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="nav-grid">
+            <button class="nav-button" id="first-slide">First</button>
+            <button class="nav-button" id="prev-slide">Previous</button>
+            <span class="page-number" id="page-number">1/1</span>
+            <button class="nav-button" id="next-slide">Next</button>
+            <button class="nav-button" id="last-slide">Last</button>
+            <input type="number" id="jump-page-input" min="1" value="1" aria-label="Jump to slide number">
+            <button id="jump-page-button">Jump</button>
+            <select id="jump-page-select" aria-label="Jump to slide by title"></select>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            if (slides.length === 0) return;
+
+            const storageKey = 'webtech_week13_master_2026';
+            const firstButton = document.getElementById('first-slide');
+            const prevButton = document.getElementById('prev-slide');
+            const nextButton = document.getElementById('next-slide');
+            const lastButton = document.getElementById('last-slide');
+            const pageNumber = document.getElementById('page-number');
+            const jumpInput = document.getElementById('jump-page-input');
+            const jumpButton = document.getElementById('jump-page-button');
+            const jumpSelect = document.getElementById('jump-page-select');
+            const progressFill = document.getElementById('progress-fill');
+
+            let currentIndex = 0;
+
+            const getSlideTitle = (slide, index) => {
+                const fromData = (slide.getAttribute('data-title') || '').trim();
+                if (fromData) return fromData;
+                const heading = slide.querySelector('h1, h2, h3');
+                if (heading && heading.textContent) return heading.textContent.trim().replace(/\s+/g, ' ');
+                return `Slide ${index + 1}`;
+            };
+
+            const saveIndex = () => {
+                try {
+                    localStorage.setItem(storageKey, String(currentIndex));
+                } catch (error) {
+                    // Ignore storage failures.
+                }
+            };
+
+            const readStoredIndex = () => {
+                try {
+                    const raw = localStorage.getItem(storageKey);
+                    const parsed = Number.parseInt(raw || '0', 10);
+                    return Number.isNaN(parsed) ? 0 : parsed;
+                } catch (error) {
+                    return 0;
+                }
+            };
+
+            const populateJumpSelect = () => {
+                jumpSelect.innerHTML = '';
+                slides.forEach((slide, index) => {
+                    const option = document.createElement('option');
+                    option.value = String(index);
+                    option.textContent = `${index + 1}. ${getSlideTitle(slide, index)}`;
+                    jumpSelect.appendChild(option);
+                });
+            };
+
+            const setSlide = (index) => {
+                currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+                slides.forEach((slide, slideIndex) => {
+                    const active = slideIndex === currentIndex;
+                    slide.classList.toggle('active', active);
+                    slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+                    if (active) slide.scrollTop = 0;
+                });
+
+                const humanIndex = currentIndex + 1;
+                pageNumber.textContent = `${humanIndex}/${slides.length}`;
+                jumpInput.value = String(humanIndex);
+                jumpSelect.value = String(currentIndex);
+
+                firstButton.disabled = currentIndex === 0;
+                prevButton.disabled = currentIndex === 0;
+                nextButton.disabled = currentIndex === slides.length - 1;
+                lastButton.disabled = currentIndex === slides.length - 1;
+
+                const progress = ((humanIndex) / slides.length) * 100;
+                progressFill.style.width = `${progress}%`;
+
+                saveIndex();
+            };
+
+            const jumpToInput = () => {
+                const page = Number.parseInt(jumpInput.value, 10);
+                if (!Number.isNaN(page)) {
+                    setSlide(page - 1);
+                }
+            };
+
+            firstButton.addEventListener('click', () => setSlide(0));
+            prevButton.addEventListener('click', () => setSlide(currentIndex - 1));
+            nextButton.addEventListener('click', () => setSlide(currentIndex + 1));
+            lastButton.addEventListener('click', () => setSlide(slides.length - 1));
+            jumpButton.addEventListener('click', jumpToInput);
+            jumpInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') jumpToInput();
+            });
+            jumpSelect.addEventListener('change', () => {
+                const target = Number.parseInt(jumpSelect.value, 10);
+                if (!Number.isNaN(target)) setSlide(target);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const target = event.target;
+                if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+                    return;
+                }
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+                    event.preventDefault();
+                    setSlide(currentIndex - 1);
+                } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+                    event.preventDefault();
+                    setSlide(currentIndex + 1);
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setSlide(0);
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setSlide(slides.length - 1);
+                }
+            });
+
+            let touchStartX = null;
+            let touchStartY = null;
+
+            document.addEventListener('touchstart', (event) => {
+                if (event.touches.length !== 1) return;
+                touchStartX = event.touches[0].clientX;
+                touchStartY = event.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (event) => {
+                if (touchStartX === null || touchStartY === null) return;
+                const dx = event.changedTouches[0].clientX - touchStartX;
+                const dy = event.changedTouches[0].clientY - touchStartY;
+                const horizontalSwipe = Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.2;
+                if (horizontalSwipe) {
+                    if (dx < 0) setSlide(currentIndex + 1);
+                    if (dx > 0) setSlide(currentIndex - 1);
+                }
+                touchStartX = null;
+                touchStartY = null;
+            }, { passive: true });
+
+            const copyText = async (text) => {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                }
+                const fallback = document.createElement('textarea');
+                fallback.value = text;
+                fallback.setAttribute('readonly', '');
+                fallback.style.position = 'absolute';
+                fallback.style.left = '-9999px';
+                document.body.appendChild(fallback);
+                fallback.select();
+                document.execCommand('copy');
+                document.body.removeChild(fallback);
+            };
+
+            document.querySelectorAll('.code-block').forEach((block) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'copy-button';
+                button.textContent = 'Copy';
+
+                button.addEventListener('click', async () => {
+                    const codeNode = block.querySelector('code');
+                    const text = (codeNode ? codeNode.textContent : block.textContent) || '';
+                    try {
+                        await copyText(text.trimEnd());
+                        button.textContent = 'Copied';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    } catch (error) {
+                        button.textContent = 'Error';
+                        setTimeout(() => {
+                            button.textContent = 'Copy';
+                        }, 1400);
+                    }
+                });
+
+                block.appendChild(button);
+            });
+
+            populateJumpSelect();
+            const restoredIndex = readStoredIndex();
+            setSlide(restoredIndex);
+        });
+    </script>
+</body>
+</html>
