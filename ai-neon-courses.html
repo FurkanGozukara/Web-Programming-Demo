@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SECourses - AI Tutorials</title>
+  <style>
+    :root {
+      --bg-deep: #03091b;
+      --bg-mid: #071535;
+      --panel-top: #0f1f46;
+      --panel-bot: #08142f;
+      --edge: rgba(139, 174, 255, 0.42);
+      --text: #ebf4ff;
+      --muted: #a8b7d7;
+      --cyan: #35edff;
+      --pink: #fc58ef;
+      --indigo: #6285ff;
+      --lime: #8dffce;
+      --glass: rgba(14, 24, 56, 0.58);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: "Segoe UI", "Trebuchet MS", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 650px at 8% 12%, rgba(28, 83, 255, 0.22), transparent 60%),
+        radial-gradient(900px 620px at 94% 78%, rgba(255, 61, 225, 0.16), transparent 64%),
+        linear-gradient(135deg, #020814 0%, #020a1f 40%, #010716 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 102px,
+          rgba(77, 138, 255, 0.07) 102px 104px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0 88px,
+          rgba(77, 138, 255, 0.06) 88px 90px
+        );
+      mix-blend-mode: screen;
+      opacity: 0.22;
+    }
+
+    .stage {
+      width: min(1420px, 96vw);
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    .panel {
+      position: relative;
+      background: linear-gradient(165deg, rgba(12, 32, 77, 0.86) 0%, rgba(7, 20, 50, 0.9) 100%);
+      border: 2px solid rgba(123, 159, 255, 0.4);
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 22px 24px 24px;
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.56),
+        inset 0 0 0 1px rgba(206, 230, 255, 0.08),
+        0 0 38px rgba(59, 99, 255, 0.18);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(480px 260px at 78% 12%, rgba(76, 236, 255, 0.14), transparent 70%),
+        radial-gradient(580px 260px at 12% 80%, rgba(255, 83, 243, 0.12), transparent 72%);
+    }
+
+    .panel-left {
+      min-height: 930px;
+    }
+
+    .panel-right {
+      min-height: 930px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 26px;
+    }
+
+    .nav {
+      width: min(650px, 100%);
+      margin: 4px auto 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(18, 38, 88, 0.9), rgba(12, 24, 58, 0.88));
+      border: 1px solid rgba(141, 175, 255, 0.36);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+        0 10px 24px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f2f7ff;
+      letter-spacing: 0.2px;
+      padding-inline: 6px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--cyan), var(--pink) 70%, transparent 72%);
+      box-shadow:
+        0 0 14px rgba(84, 235, 255, 0.9),
+        0 0 18px rgba(252, 88, 239, 0.7);
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: #d8e2ff;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .menu a {
+      color: #d8e2ff;
+      text-decoration: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+    }
+
+    .menu a:hover {
+      opacity: 1;
+    }
+
+    .pill {
+      border: 0;
+      color: #f4fcff;
+      font-weight: 700;
+      font-size: 0.87rem;
+      border-radius: 999px;
+      padding: 8px 16px;
+      background: linear-gradient(95deg, rgba(53, 237, 255, 0.3), rgba(252, 88, 239, 0.45));
+      box-shadow:
+        0 0 0 1px rgba(191, 241, 255, 0.34) inset,
+        0 0 16px rgba(124, 231, 255, 0.4),
+        0 0 20px rgba(252, 88, 239, 0.35);
+      cursor: pointer;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 8px 6px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(2rem, 4.4vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: 0.1px;
+      margin-bottom: 16px;
+      max-width: 660px;
+    }
+
+    .hero-copy h1 .accent {
+      background: linear-gradient(100deg, #49f3ff 0%, #7f8fff 42%, #fc58ef 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 24px rgba(125, 211, 255, 0.3);
+    }
+
+    .hero-copy p {
+      max-width: 560px;
+      font-size: 1.03rem;
+      line-height: 1.45;
+      color: #c2cfe8;
+      margin-bottom: 20px;
+    }
+
+    .cta {
+      border: 0;
+      border-radius: 999px;
+      color: #ecffff;
+      font-size: 1.02rem;
+      font-weight: 700;
+      padding: 12px 24px;
+      background: linear-gradient(95deg, rgba(53, 237, 255, 0.28), rgba(252, 88, 239, 0.43));
+      box-shadow:
+        0 0 0 1px rgba(162, 236, 255, 0.55) inset,
+        0 0 20px rgba(53, 237, 255, 0.55),
+        0 0 25px rgba(252, 88, 239, 0.45);
+      cursor: pointer;
+    }
+
+    .brain-zone {
+      position: relative;
+      height: 320px;
+      isolation: isolate;
+    }
+
+    .brain-zone::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      bottom: 14px;
+      height: 110px;
+      border-radius: 50%;
+      background:
+        radial-gradient(110px 44px at 16% 52%, rgba(53, 237, 255, 0.6), transparent 70%),
+        radial-gradient(160px 48px at 56% 68%, rgba(252, 88, 239, 0.55), transparent 74%),
+        radial-gradient(130px 44px at 86% 36%, rgba(111, 143, 255, 0.52), transparent 74%);
+      filter: blur(4px);
+      z-index: -1;
+      opacity: 0.92;
+    }
+
+    .brain {
+      position: absolute;
+      right: 22px;
+      top: 12px;
+      width: 290px;
+      height: 220px;
+      border-radius: 46% 44% 48% 42% / 52% 48% 54% 50%;
+      background:
+        radial-gradient(76px 76px at 36% 40%, rgba(66, 255, 255, 0.42), transparent 70%),
+        radial-gradient(90px 90px at 67% 58%, rgba(255, 87, 240, 0.4), transparent 72%),
+        radial-gradient(220px 140px at 50% 52%, rgba(72, 119, 255, 0.3), rgba(24, 38, 91, 0.35) 72%),
+        repeating-linear-gradient(
+          110deg,
+          rgba(93, 222, 255, 0.45) 0 3px,
+          rgba(158, 84, 255, 0.3) 3px 7px,
+          rgba(93, 222, 255, 0.2) 7px 10px
+        );
+      border: 1px solid rgba(159, 227, 255, 0.72);
+      box-shadow:
+        0 0 28px rgba(93, 222, 255, 0.7),
+        0 0 36px rgba(252, 88, 239, 0.5),
+        inset 0 0 24px rgba(92, 195, 255, 0.45);
+      animation: drift 6s ease-in-out infinite;
+    }
+
+    .brain::before,
+    .brain::after {
+      content: "";
+      position: absolute;
+      inset: 12% 10%;
+      border-radius: 45% 46% 42% 50% / 46% 48% 50% 52%;
+      border: 1px solid rgba(156, 244, 255, 0.5);
+      opacity: 0.65;
+      filter: blur(0.3px);
+    }
+
+    .brain::after {
+      inset: 24% 20%;
+      opacity: 0.45;
+    }
+
+    .wave {
+      position: absolute;
+      height: 110px;
+      border-radius: 90px;
+      border: 2px solid transparent;
+      filter: drop-shadow(0 0 10px rgba(91, 245, 255, 0.55));
+    }
+
+    .wave.one {
+      left: -34px;
+      right: 40px;
+      bottom: 26px;
+      border-image: linear-gradient(90deg, rgba(53, 237, 255, 0.98), rgba(252, 88, 239, 0.66)) 1;
+      transform: rotate(-9deg);
+    }
+
+    .wave.two {
+      left: 26px;
+      right: -26px;
+      bottom: 14px;
+      border-image: linear-gradient(90deg, rgba(252, 88, 239, 0.86), rgba(53, 237, 255, 0.68)) 1;
+      transform: rotate(7deg);
+      opacity: 0.76;
+    }
+
+    .chip {
+      position: absolute;
+      width: 20px;
+      height: 14px;
+      border-radius: 4px;
+      background: linear-gradient(130deg, rgba(105, 201, 255, 0.68), rgba(215, 131, 255, 0.62));
+      border: 1px solid rgba(176, 236, 255, 0.5);
+      box-shadow: 0 0 12px rgba(110, 228, 255, 0.48);
+      animation: float 4.4s ease-in-out infinite;
+    }
+
+    .chip:nth-child(1) { left: 24px; top: 70px; animation-delay: -0.7s; }
+    .chip:nth-child(2) { left: 58px; top: 168px; animation-delay: -1.8s; }
+    .chip:nth-child(3) { left: 112px; top: 122px; animation-delay: -2.4s; }
+    .chip:nth-child(4) { right: 38px; top: 84px; animation-delay: -0.2s; }
+    .chip:nth-child(5) { right: 4px; top: 136px; animation-delay: -1.3s; }
+    .chip:nth-child(6) { right: 56px; top: 202px; animation-delay: -2.8s; }
+    .chip:nth-child(7) { left: 156px; top: 212px; animation-delay: -1.4s; }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+      margin: 18px 2px 16px;
+      line-height: 1.14;
+    }
+
+    .featured h2,
+    .teach h2 {
+      font-size: 2.65rem;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .featured {
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .video-card {
+      background: linear-gradient(175deg, rgba(42, 67, 122, 0.86), rgba(24, 39, 76, 0.9));
+      border-radius: 14px;
+      border: 1px solid rgba(130, 173, 255, 0.45);
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .thumb {
+      height: 150px;
+      padding: 12px;
+      position: relative;
+      border-bottom: 1px solid rgba(153, 184, 255, 0.24);
+      overflow: hidden;
+      background:
+        radial-gradient(220px 110px at 70% 50%, rgba(143, 95, 255, 0.45), transparent 70%),
+        radial-gradient(180px 120px at 30% 30%, rgba(94, 220, 255, 0.35), transparent 68%),
+        linear-gradient(120deg, #213d73, #122448 68%);
+    }
+
+    .card-agent .thumb {
+      background:
+        linear-gradient(120deg, rgba(10, 21, 44, 0.85), rgba(26, 56, 96, 0.86)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(113, 168, 255, 0.22) 0 2px,
+          transparent 2px 12px
+        );
+    }
+
+    .card-agent .thumb::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 108px;
+      top: 42px;
+      bottom: 18px;
+      border-radius: 8px;
+      background:
+        linear-gradient(140deg, rgba(32, 58, 112, 0.95), rgba(12, 24, 56, 0.98)),
+        repeating-linear-gradient(
+          0deg,
+          rgba(75, 129, 255, 0.34) 0 1px,
+          transparent 1px 10px
+        );
+      border: 1px solid rgba(129, 170, 255, 0.35);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+
+    .card-agent .thumb::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: 8px;
+      width: 106px;
+      height: 90px;
+      border-radius: 14px 14px 50px 14px;
+      background:
+        radial-gradient(36px 30px at 30% 35%, rgba(239, 250, 255, 0.8), transparent 62%),
+        linear-gradient(145deg, rgba(192, 211, 245, 0.9), rgba(87, 122, 177, 0.9));
+      transform: rotate(-15deg);
+      opacity: 0.9;
+    }
+
+    .card-art .thumb {
+      background:
+        radial-gradient(160px 70px at 66% 22%, rgba(154, 104, 255, 0.68), transparent 70%),
+        radial-gradient(120px 64px at 30% 68%, rgba(83, 250, 255, 0.42), transparent 70%),
+        linear-gradient(130deg, #32436a 10%, #283361 44%, #253d58 100%);
+    }
+
+    .card-art .thumb::before {
+      content: "";
+      position: absolute;
+      inset: 58px 12px 12px;
+      background:
+        linear-gradient(180deg, rgba(108, 188, 255, 0.6), rgba(86, 80, 166, 0.84)),
+        linear-gradient(120deg, rgba(14, 44, 85, 0.88), rgba(36, 28, 74, 0.95));
+      clip-path: polygon(0 100%, 30% 38%, 50% 74%, 72% 26%, 100% 100%);
+      opacity: 0.9;
+    }
+
+    .card-gemini .thumb {
+      background:
+        radial-gradient(160px 96px at 20% 72%, rgba(95, 214, 255, 0.5), transparent 70%),
+        radial-gradient(190px 120px at 80% 66%, rgba(211, 103, 255, 0.47), transparent 72%),
+        linear-gradient(130deg, #1d3059 0%, #24396f 54%, #1b2b59 100%);
+    }
+
+    .card-gemini .thumb::before,
+    .card-robot .thumb::before {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      left: 14px;
+      bottom: 12px;
+      background:
+        radial-gradient(36px 26px at 45% 35%, rgba(167, 233, 255, 0.9), transparent 62%),
+        linear-gradient(145deg, rgba(100, 160, 255, 0.8), rgba(53, 76, 145, 0.95));
+      box-shadow: 0 0 0 1px rgba(183, 220, 255, 0.4) inset;
+    }
+
+    .card-gemini .thumb::after,
+    .card-robot .thumb::after {
+      content: "";
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      right: 14px;
+      bottom: 14px;
+      background:
+        radial-gradient(38px 30px at 48% 35%, rgba(197, 225, 255, 0.9), transparent 62%),
+        linear-gradient(145deg, rgba(178, 114, 255, 0.8), rgba(78, 82, 163, 0.95));
+      box-shadow: 0 0 0 1px rgba(183, 220, 255, 0.4) inset;
+    }
+
+    .card-robot .thumb {
+      background:
+        radial-gradient(120px 80px at 22% 28%, rgba(111, 185, 255, 0.42), transparent 70%),
+        radial-gradient(200px 120px at 78% 62%, rgba(188, 101, 255, 0.36), transparent 73%),
+        linear-gradient(135deg, #2a466e 0%, #22345d 100%);
+    }
+
+    .card-robot .thumb::before {
+      left: auto;
+      right: 20px;
+      width: 92px;
+      height: 104px;
+      border-radius: 36px 36px 22px 22px;
+      background:
+        radial-gradient(46px 30px at 55% 30%, rgba(226, 238, 255, 0.86), transparent 64%),
+        linear-gradient(165deg, rgba(172, 203, 235, 0.95), rgba(96, 131, 177, 0.9));
+    }
+
+    .card-robot .thumb::after {
+      right: 136px;
+      left: auto;
+      width: 84px;
+      height: 130px;
+      bottom: 0;
+      border-radius: 24px 24px 0 0;
+      background:
+        linear-gradient(170deg, rgba(143, 172, 215, 0.86), rgba(70, 90, 136, 0.9));
+      opacity: 0.84;
+    }
+
+    .thumb-title {
+      position: relative;
+      z-index: 2;
+      font-size: 1.02rem;
+      font-weight: 700;
+      max-width: 88%;
+      line-height: 1.2;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.62);
+    }
+
+    .play {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 1px solid rgba(203, 243, 255, 0.7);
+      background: radial-gradient(circle at 30% 30%, rgba(78, 242, 255, 0.96), rgba(217, 90, 255, 0.86));
+      box-shadow:
+        0 0 18px rgba(78, 242, 255, 0.72),
+        0 0 18px rgba(217, 90, 255, 0.58);
+    }
+
+    .play::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: 16px;
+      border-left: 15px solid #ebf8ff;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      color: #b8c8e8;
+    }
+
+    .meta .views::before {
+      content: ">";
+      margin-right: 6px;
+      font-size: 0.68rem;
+      color: #91dcff;
+    }
+
+    .meta a {
+      color: #c4d5f8;
+      text-decoration: none;
+      opacity: 0.85;
+    }
+
+    .center {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .outline-pill {
+      border: 0;
+      border-radius: 999px;
+      color: #f4fdff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 11px 24px;
+      background: linear-gradient(95deg, rgba(53, 237, 255, 0.24), rgba(252, 88, 239, 0.38));
+      box-shadow:
+        0 0 0 1px rgba(169, 237, 255, 0.62) inset,
+        0 0 14px rgba(52, 238, 255, 0.55),
+        0 0 18px rgba(252, 88, 239, 0.45);
+      cursor: pointer;
+    }
+
+    .panel-right .featured h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .panel-right .thumb {
+      height: 142px;
+    }
+
+    .teach {
+      margin-top: 20px;
+    }
+
+    .teach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .teach-card {
+      background: linear-gradient(175deg, rgba(43, 65, 119, 0.8), rgba(30, 42, 81, 0.84));
+      border: 1px solid rgba(126, 169, 255, 0.4);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .teach-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(169, 238, 255, 0.58);
+      box-shadow:
+        0 0 14px rgba(83, 235, 255, 0.5),
+        0 0 16px rgba(252, 88, 239, 0.35);
+      position: relative;
+      background: radial-gradient(circle at 30% 35%, rgba(92, 244, 255, 0.34), rgba(95, 98, 198, 0.14));
+    }
+
+    .teach-icon::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border: 2px solid rgba(126, 241, 255, 0.9);
+      border-radius: 6px;
+    }
+
+    .teach-card:nth-child(2) .teach-icon::before {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(126, 241, 255, 0.9);
+      box-shadow: 8px 8px 0 -3px rgba(252, 88, 239, 0.8);
+    }
+
+    .teach-card:nth-child(3) .teach-icon::before {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid rgba(126, 241, 255, 0.9);
+      box-shadow: 0 10px 0 -5px rgba(252, 88, 239, 0.9);
+    }
+
+    .teach-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .teach-card p {
+      color: #bbcbe8;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    .panel-footer {
+      margin-top: 20px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(144, 174, 255, 0.24);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .socials {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 4px;
+    }
+
+    .socials .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(157, 205, 255, 0.52);
+      background: linear-gradient(130deg, rgba(74, 118, 197, 0.7), rgba(54, 73, 145, 0.62));
+      display: grid;
+      place-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f2f8ff;
+    }
+
+    .newsletter {
+      justify-self: center;
+      width: min(410px, 100%);
+    }
+
+    .newsletter label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.93rem;
+      color: #d9e6ff;
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .subscribe-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 5px 6px 5px 16px;
+      background: linear-gradient(130deg, rgba(47, 73, 128, 0.85), rgba(26, 38, 78, 0.88));
+      border: 1px solid rgba(140, 174, 255, 0.4);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .subscribe-box input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: #eaf5ff;
+      outline: none;
+      font-size: 0.92rem;
+    }
+
+    .subscribe-box input::placeholder {
+      color: #94a6ca;
+    }
+
+    .submit-btn {
+      border: 0;
+      width: 38px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(95deg, rgba(53, 237, 255, 0.52), rgba(252, 88, 239, 0.72));
+      color: #f2ffff;
+      font-weight: 700;
+      box-shadow:
+        0 0 10px rgba(79, 239, 255, 0.58),
+        0 0 10px rgba(252, 88, 239, 0.45);
+      cursor: pointer;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: #c0d0f0;
+      padding-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .footer-links a {
+      color: #c0d0f0;
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .star {
+      width: 28px;
+      height: 28px;
+      transform: rotate(45deg);
+      border-radius: 4px;
+      background: linear-gradient(130deg, rgba(103, 233, 255, 0.65), rgba(245, 92, 238, 0.66));
+      box-shadow:
+        0 0 18px rgba(103, 233, 255, 0.6),
+        0 0 20px rgba(245, 92, 238, 0.52);
+      margin-left: 4px;
+    }
+
+    .prompt-tag {
+      position: absolute;
+      right: 12px;
+      bottom: 16px;
+      font-size: 0.8rem;
+      color: #d9e8ff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(167, 202, 255, 0.45);
+      background: rgba(22, 35, 71, 0.62);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+    }
+
+    .card-art .prompt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-art .prompt-tag::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(140deg, rgba(83, 243, 255, 0.9), rgba(255, 87, 241, 0.9));
+      box-shadow: 0 0 8px rgba(83, 243, 255, 0.72);
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @media (max-width: 1220px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-left,
+      .panel-right {
+        min-height: auto;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .brain-zone {
+        height: 280px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .menu {
+        display: none;
+      }
+
+      .video-grid,
+      .teach-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-footer {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .newsletter {
+        width: 100%;
+      }
+
+      .footer-links,
+      .socials {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="panel panel-left">
+      <header class="nav">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <span>SECourses</span>
+        </div>
+        <nav class="menu">
+          <a href="#">AI Tutorials</a>
+          <a href="#">Projects</a>
+          <a href="#">Deep Dives</a>
+          <a href="#">Community</a>
+        </nav>
+        <button class="pill" type="button">Subscribe</button>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>
+            MASTER AI WITH <span class="accent">SECourses.</span><br />
+            Amazing Tutorials. Real Projects.<br />
+            The Future is Here.
+          </h1>
+          <p>
+            Your gateway to understanding Artificial Intelligence, Machine Learning,
+            and Robotics through cutting-edge video lessons.
+          </p>
+          <button class="cta" type="button">Start Learning</button>
+        </div>
+
+        <div class="brain-zone">
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <span class="chip"></span>
+          <div class="brain"></div>
+          <div class="wave one"></div>
+          <div class="wave two"></div>
+        </div>
+      </section>
+
+      <section class="featured">
+        <h2 class="section-title">Featured Amazing Videos</h2>
+        <div class="video-grid">
+          <article class="video-card card-agent">
+            <div class="thumb">
+              <h3 class="thumb-title">Build Your Own AI Agent from Scratch (Python &amp; LLMs)</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">1.2M views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-art">
+            <div class="thumb">
+              <h3 class="thumb-title">Stable Diffusion XL Mastery: Generate Mind-Blowing Art</h3>
+              <span class="prompt-tag">Prompt prompt.</span>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">850K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-gemini">
+            <div class="thumb">
+              <h3 class="thumb-title">Coding with Gemini &amp; Claude: The Ultimate Pair Programmer</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">500K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-robot">
+            <div class="thumb">
+              <h3 class="thumb-title">Robotics &amp; Singularity: Are We Ready?</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">300K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+        </div>
+        <div class="center">
+          <button class="outline-pill" type="button">View All Tutorials</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel panel-right">
+      <section class="featured">
+        <h2 class="section-title">Featured Amazing Videos</h2>
+        <div class="video-grid">
+          <article class="video-card card-agent">
+            <div class="thumb">
+              <h3 class="thumb-title">Build Your Own AI Agent from Scratch (Python &amp; LLMs)</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">500K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-art">
+            <div class="thumb">
+              <h3 class="thumb-title">Stable Diffusion XL Mastery: Generate Mind-Blowing Art</h3>
+              <span class="prompt-tag">Prompt here...</span>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">420K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-gemini">
+            <div class="thumb">
+              <h3 class="thumb-title">Coding with Gemini &amp; Claude: The Ultimate Pair Programmer</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">500K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+
+          <article class="video-card card-robot">
+            <div class="thumb">
+              <h3 class="thumb-title">Robotics &amp; Singularity: Are We Ready?</h3>
+              <span class="play"></span>
+            </div>
+            <div class="meta">
+              <span class="views">300K views</span>
+              <a href="#">View</a>
+            </div>
+          </article>
+        </div>
+        <div class="center">
+          <button class="outline-pill" type="button">View All Tutorials</button>
+        </div>
+      </section>
+
+      <section class="teach">
+        <h2 class="section-title">How We Teach</h2>
+        <div class="teach-grid">
+          <article class="teach-card">
+            <div class="teach-icon"></div>
+            <h3>Hands-on Projects</h3>
+            <p>Learn by building real-world AI applications.</p>
+          </article>
+          <article class="teach-card">
+            <div class="teach-icon"></div>
+            <h3>Deep Conceptual Dives</h3>
+            <p>Understand the "why" behind the algorithms.</p>
+          </article>
+          <article class="teach-card">
+            <div class="teach-icon"></div>
+            <h3>Active Community</h3>
+            <p>Join our Discord and learn together.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="panel-footer">
+        <div class="socials">
+          <span class="dot">YT</span>
+          <span class="dot">DS</span>
+          <span class="dot">X</span>
+        </div>
+
+        <div class="newsletter">
+          <label>Get the latest AI news</label>
+          <div class="subscribe-box">
+            <input type="email" placeholder="Get your newsletter..." />
+            <button class="submit-btn" type="button">&gt;</button>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy Policy</a>
+          <span class="star"></span>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

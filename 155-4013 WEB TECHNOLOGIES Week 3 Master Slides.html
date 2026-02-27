@@ -100,6 +100,8 @@
         .slide.active {
             display: block;
         }
+		
+		
 
         h1, h2, h3 {
             margin-top: 0;
@@ -337,6 +339,119 @@
             opacity: 1;
         }
 
+        .specificity-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #c9d9e6;
+            margin-bottom: 14px;
+            background: #ffffff;
+        }
+
+        .specificity-table th,
+        .specificity-table td {
+            border-right: 1px solid #c9d9e6;
+            border-bottom: 1px solid #c9d9e6;
+            padding: 9px 10px;
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.45;
+            color: #23455f;
+        }
+
+        .specificity-table th:last-child,
+        .specificity-table td:last-child {
+            border-right: none;
+        }
+
+        .specificity-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .specificity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 12px;
+        }
+
+        .specificity-box {
+            border: 1px solid #cfdeea;
+            border-radius: 12px;
+            background: #f8fbff;
+            padding: 12px;
+        }
+
+        .specificity-result-list {
+            margin: 0;
+            padding-left: 1.1rem;
+            color: #2e485f;
+        }
+
+        .specificity-note {
+            margin-top: 10px;
+            margin-bottom: 0;
+            color: #355066;
+            font-size: 0.94rem;
+        }
+
+        .specificity-demo-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            background: #fff;
+        }
+
+        .specificity-demo-table td {
+            border: 1px solid #cbdbe8;
+            padding: 9px 10px;
+        }
+
+        .specificity-lab-scope {
+            border: 1px solid #cfdeea;
+            border-radius: 10px;
+            padding: 10px;
+            background: #ffffff;
+        }
+
+        .specificity-lab-scope .demo-input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #bfd0df;
+        }
+
+        .specificity-lab-scope * {
+            color: gray;
+        }
+
+        .specificity-lab-scope td {
+            color: red;
+        }
+
+        .specificity-lab-scope td::before {
+            content: "-> ";
+            color: orange;
+        }
+
+        .specificity-lab-scope .sinif {
+            color: blue;
+        }
+
+        .specificity-lab-scope [type="text"] {
+            color: purple;
+        }
+
+        .specificity-lab-scope td:hover {
+            color: cyan;
+        }
+
+        .specificity-lab-scope #bisi {
+            color: green;
+        }
+
+        .specificity-lab-scope td {
+            color: black !important;
+        }
+
         @media (max-width: 920px) {
             .top-bar {
                 height: 72px;
@@ -543,6 +658,94 @@ main .card h2 { color: teal; }
   <li><strong>Q:</strong> Why use rem for fonts? <strong>A:</strong> Better accessibility and scalable UI.</li>
   <li><strong>Q:</strong> What does border-box change? <strong>A:</strong> Width includes padding and border.</li>
 </ol></article>
+</div>
+</section>
+<section class="slide" data-title="Week 3 Specificity Deep Dive (Your Example)">
+    <h2>Week 3 Specificity Deep Dive (Your Example)</h2>
+    <p class="lead">Use this order every time: <strong>Importance -> Specificity -> Source Order</strong>.</p>
+    <div class="columns">
+  <article class="panel success"><h3>Correct Decision Flow</h3><ol>
+<li>Check <code>!important</code> first.</li>
+<li>If same importance, compare specificity score.</li>
+<li>If score ties, later rule in CSS wins.</li>
+</ol></article>
+  <article class="panel warning"><h3>Important Nuance</h3><ul>
+<li><code>!important</code> beats normal declarations (including normal inline style).</li>
+<li>Another important declaration can still win using higher specificity or later source order.</li>
+<li><code>td:hover</code> specificity is <code>0,0,1,1</code>, not <code>0,0,1,0</code>.</li>
+</ul></article>
+</div>
+    <table class="specificity-table" aria-label="Specificity ranking table">
+        <thead>
+            <tr>
+                <th>Selector Type</th>
+                <th>Example</th>
+                <th>Specificity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Universal</td><td><code>*</code></td><td><code>0,0,0,0</code></td></tr>
+            <tr><td>Element</td><td><code>td</code></td><td><code>0,0,0,1</code></td></tr>
+            <tr><td>Pseudo-element</td><td><code>td::before</code></td><td><code>0,0,0,1</code></td></tr>
+            <tr><td>Class</td><td><code>.sinif</code></td><td><code>0,0,1,0</code></td></tr>
+            <tr><td>Attribute</td><td><code>[type="text"]</code></td><td><code>0,0,1,0</code></td></tr>
+            <tr><td>Pseudo-class + element</td><td><code>td:hover</code></td><td><code>0,0,1,1</code></td></tr>
+            <tr><td>ID</td><td><code>#bisi</code></td><td><code>0,1,0,0</code></td></tr>
+            <tr><td>Inline style</td><td><code>style="color: pink;"</code></td><td><code>1,0,0,0</code></td></tr>
+            <tr><td>Important rule</td><td><code>td { color: black !important; }</code></td><td>Importance layer</td></tr>
+        </tbody>
+    </table>
+</section>
+<section class="slide" data-title="Week 3 Specificity Clear Demo + Results">
+    <h2>Week 3 Specificity Clear Demo + Results</h2>
+    <p><strong>Sample CSS (same selector set):</strong></p>
+<pre class="code-block" data-lang="css"><code>/* 1) Universal */
+* { color: gray; }
+
+/* 2) Element */
+td { color: red; }
+
+/* 3) Pseudo-element */
+td::before { content: "-> "; color: orange; }
+
+/* 4) Class */
+.sinif { color: blue; }
+
+/* 5) Attribute */
+[type="text"] { color: purple; }
+
+/* 6) Pseudo-class */
+td:hover { color: cyan; }
+
+/* 7) ID */
+#bisi { color: green; }
+
+/* 8) Inline style in HTML */
+/* style="color: pink;" */
+
+/* 9) Important */
+td { color: black !important; }</code></pre>
+    <div class="specificity-grid">
+  <article class="specificity-box"><h3>Live Scope</h3>
+<div class="specificity-lab-scope">
+<table class="specificity-demo-table">
+  <tbody>
+    <tr><td id="bisi" class="sinif" style="color: pink;">Main TD (#bisi.sinif + inline pink)</td></tr>
+    <tr><td class="sinif">Second TD (.sinif)</td></tr>
+  </tbody>
+</table>
+<input class="demo-input" type="text" value="type=text input for attribute selector">
+</div>
+</article>
+  <article class="specificity-box"><h3>Expected Winners</h3><ol class="specificity-result-list">
+<li>Main TD text is <strong>black</strong> because <code>td { color: black !important; }</code> wins.</li>
+<li>Main TD <code>::before</code> text is <strong>orange</strong> (direct pseudo-element rule).</li>
+<li>Second TD text is also <strong>black</strong> (same important TD rule).</li>
+<li>Input text is <strong>purple</strong> via <code>[type="text"]</code> (TD selector does not target input).</li>
+<li>Hover still stays black on TD text because important beats normal hover rule.</li>
+</ol>
+<p class="specificity-note">Debug method: inspect any element in DevTools and check the Computed panel to see the winning declaration and crossed-out losers.</p>
+</article>
 </div>
 </section>
 <section class="slide" data-title="Week 3 Wrap-Up">

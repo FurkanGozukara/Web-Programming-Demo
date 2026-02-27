@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; padding: 1.25rem; background: #f3f6fb; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d9e4ef;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.card-plain a { color: #0a66c2; }
+
+:root {
+  --surface: #ffffff;
+  --brand: #1178ad;
+  --text: #17344a;
+}
+
+.card-token {
+  background: var(--surface);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--brand), white 70%);
+}
+.card-token a { color: var(--brand); }
+
+.u-shadow { box-shadow: 0 10px 18px rgba(20, 44, 66, 0.12); }
+.u-pad-lg { padding: 1.25rem; }
+.u-rounded { border-radius: 14px; }
+
+.card-utility { border-color: #cddbea; }
